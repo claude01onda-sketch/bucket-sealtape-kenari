@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kartu Toko - Bucket Sealtape Kenari</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #e8eef8; color: #14213d; }
+  main { max-width: 460px; margin: 0 auto; padding: 16px 14px 32px; }
+  #kartu { width: 100%; height: auto; display: block; border-radius: 18px; box-shadow: 0 10px 30px rgba(10, 40, 100, .18); background: #fff; }
+  .aksi { display: flex; gap: 10px; margin-top: 14px; }
+  .aksi a, .aksi button { flex: 1; text-align: center; padding: 13px 10px; border-radius: 12px; border: 0; font-size: 15px; font-weight: 600; text-decoration: none; cursor: pointer; }
+  .utama { background: #0a4fb3; color: #fff; }
+  .kedua { background: #fff; color: #0a4fb3; border: 1.5px solid #0a4fb3 !important; }
+  .catatan { font-size: 13px; color: #4a5875; text-align: center; margin-top: 12px; line-height: 1.45; }
+  .galat { background: #fff; border-radius: 14px; padding: 20px; text-align: center; }
+</style>
+</head>
+<body>
+<main>
+  <img id="kartu" alt="Kartu toko Bucket Sealtape Kenari">
+  <div class="aksi">
+    <a id="simpan" class="utama" download="kartu-toko.png">Simpan gambar</a>
+    <button id="bagikan" class="kedua" type="button" hidden>Bagikan</button>
+  </div>
+  <p class="catatan">Tekan lama gambar atau tombol <b>Simpan gambar</b> untuk menyimpan kartu ini.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search);
+  var data = {
+    kode: (q.get('k') || '').trim(),
+    toko: (q.get('t') || '').trim(),
+    pic: (q.get('p') || '').trim(),
+    oleh: (q.get('i') || '').trim(),
+    tgl: (q.get('d') || '').trim(),
+    link: (q.get('q') || '').trim()
+  };
+  var main = document.querySelector('main');
+  if (!data.toko || !data.link || typeof qrcode !== 'function') {
+    main.innerHTML = '<div class="galat"><b>Kartu belum bisa ditampilkan.</b><br>' +
+      (typeof qrcode !== 'function' ? 'Periksa koneksi internet lalu muat ulang halaman.' : 'Buka kartu dari tombol "Kartu toko" di Lark Base.') + '</div>';
+    return;
+  }
+  document.title = 'Kartu ' + data.toko + ' - Bucket Sealtape Kenari';
+
+  var W = 1080, H = 1760, c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  var g = c.getContext('2d');
+  var FONT = '-apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+
+  function rr(x, y, w, h, r) {
+    g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r);
+    g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
+  }
+  function fit(text, weight, maxSize, minSize, maxW) {
+    var s = maxSize;
+    do { g.font = weight + ' ' + s + 'px ' + FONT; if (g.measureText(text).width <= maxW) break; s -= 2; } while (s > minSize);
+    if (g.measureText(text).width > maxW) {
+      while (text.length > 1 && g.measureText(text + '…').width > maxW) text = text.slice(0, -1);
+      text += '…';
+    }
+    return text;
+  }
+  function tulis(text, y, weight, maxSize, minSize, color, maxW) {
+    g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    var t = fit(text, weight, maxSize, minSize, maxW || W - 140);
+    g.fillText(t, W / 2, y);
+  }
+
+  // latar
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H);
+  var grad = g.createLinearGradient(0, 0, W, 420);
+  grad.addColorStop(0, '#0a3f99'); grad.addColorStop(1, '#1673e6');
+  g.fillStyle = grad; g.fillRect(0, 0, W, 400);
+  g.globalAlpha = .12; g.fillStyle = '#ffffff';
+  g.beginPath(); g.arc(W - 90, 70, 190, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.arc(110, 380, 120, 0, Math.PI * 2); g.fill();
+  g.globalAlpha = 1;
+  g.fillStyle = '#ffc928'; g.fillRect(0, 400, W, 14);
+
+  tulis('BUCKET SEALTAPE KENARI', 150, '800', 64, 40, '#ffffff');
+  tulis('KARTU TOKO & BUKTI PENDAFTARAN', 225, '600', 36, 26, '#dbe8ff');
+  tulis('ONDA', 320, '900', 52, 40, '#ffc928');
+
+  tulis('Halo, ' + (data.pic || data.toko) + '!', 520, '800', 62, 36, '#0a3f99');
+  tulis(data.toko, 590, '600', 44, 28, '#33415c');
+
+  // kode toko
+  if (data.kode) {
+    g.font = '700 30px ' + FONT;
+    tulis('KODE TOKO', 680, '700', 30, 24, '#6b7a99');
+    g.font = '900 72px ' + FONT;
+    var kw = Math.min(W - 200, g.measureText(data.kode).width + 120);
+    rr((W - kw) / 2, 708, kw, 112, 56); g.fillStyle = '#eaf2ff'; g.fill();
+    tulis(data.kode, 790, '900', 72, 40, '#0a4fb3', kw - 60);
+  }
+
+  // QR
+  var qr = qrcode(0, 'M'); qr.addData(data.link); qr.make();
+  var n = qr.getModuleCount(), box = 520, top = data.kode ? 890 : 720, left = (W - box) / 2;
+  rr(left - 40, top - 40, box + 80, box + 80, 30); g.fillStyle = '#ffffff'; g.fill();
+  g.lineWidth = 6; g.strokeStyle = '#1673e6'; g.stroke();
+  var cell = box / n;
+  g.fillStyle = '#0a3f99';
+  for (var r = 0; r < n; r++) for (var k = 0; k < n; k++) {
+    if (qr.isDark(r, k)) g.fillRect(Math.floor(left + k * cell), Math.floor(top + r * cell), Math.ceil(cell), Math.ceil(cell));
+  }
+
+  var y = top + box + 120;
+  tulis('Tunjukkan kartu ini kepada tim ONDA', y, '700', 38, 28, '#14213d');
+  tulis('saat pemberian bucket berikutnya', y + 52, '700', 38, 28, '#14213d');
+  var oleh = 'Didaftarkan oleh: ' + (data.oleh || '-') + (data.tgl ? '  ·  ' + data.tgl : '');
+  tulis(oleh, y + 128, '500', 32, 22, '#4a5875');
+
+  g.fillStyle = '#0a3f99'; g.fillRect(0, H - 70, W, 70);
+  tulis('Aktivasi Bucket Sealtape ONDA · Kenari, Jakarta', H - 24, '600', 28, 20, '#dbe8ff');
+
+  var url = c.toDataURL('image/png');
+  document.getElementById('kartu').src = url;
+  var nama = 'kartu-' + (data.kode || data.toko).replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '.png';
+  var simpan = document.getElementById('simpan');
+  simpan.href = url; simpan.download = nama;
+
+  var tombol = document.getElementById('bagikan');
+  c.toBlob(function (blob) {
+    var file = blob && new File([blob], nama, { type: 'image/png' });
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      tombol.hidden = false;
+      tombol.onclick = function () { navigator.share({ files: [file], title: 'Kartu toko ' + data.toko }).catch(function () {}); };
+    }
+  });
+})();
+</script>
+</body>
+</html>
