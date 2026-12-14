@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bucket Sealtape Kenari</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#eef1f4);--mut:light-dark(#5b6670,#9aa6b1);--line:light-dark(#e3e7eb,#2a323a);--card:light-dark(#f5f7f9,#171d23);--acc:#ffd84a;--accink:#101418;--ok:light-dark(#127a46,#5fd197);--warn:light-dark(#a14d00,#ffb066);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}
+h1{font-size:clamp(26px,5vw,40px);font-weight:800}
+h2{font-size:22px;font-weight:800;margin:28px 0 12px}
+h3{font-size:17px;font-weight:700}
+a{color:inherit}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+header{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+.top{display:flex;align-items:center;gap:12px;padding-top:12px;flex-wrap:wrap}
+.logo{width:34px;height:34px;border-radius:50%;background:var(--acc);display:grid;place-items:center;flex:none}
+.logo i{width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--accink)}
+.brand{font-weight:800;font-size:17px;line-height:1.2}.brand small{display:block;font-weight:500;color:var(--mut);font-size:13px}
+nav{display:flex;gap:6px;padding:10px 0;overflow-x:auto}
+nav a{flex:none;text-decoration:none;padding:10px 16px;border-radius:999px;font-weight:700;font-size:15px;min-height:44px;display:flex;align-items:center;border:1px solid var(--line)}
+nav a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{padding:20px 0 80px}
+.view{display:none}.view.on{display:block}
+.note{background:var(--card);border-radius:12px;padding:12px 14px;color:var(--mut);font-size:14px}
+.note.warn{color:var(--warn);border:1px solid currentColor;background:transparent}
+.note.bad{color:var(--bad);border:1px solid currentColor;background:transparent}
+.note.good{color:var(--ok);border:1px solid currentColor;background:transparent}
+/* dashboard */
+.hero{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.slab{background:var(--acc);color:var(--accink);border-radius:16px;padding:22px}
+.slab .big{font-size:clamp(44px,9vw,72px);font-weight:800;line-height:1}
+.slab p{margin:8px 0 0;font-weight:500}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.kpi{background:var(--card);border-radius:14px;padding:14px}
+.kpi b{display:block;font-size:30px;font-weight:800;line-height:1.1}
+.kpi span{font-size:13px;color:var(--mut)}
+.bars{display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:8.5em minmax(0,1fr) 8.5em;gap:10px;align-items:center;font-size:14px}
+.bar .tr{height:14px;background:var(--card);border-radius:7px;overflow:hidden}
+.bar .fl{height:100%;background:var(--ink);border-radius:7px}
+.bar .fl.a{background:var(--acc)}
+.bar em{font-style:normal;text-align:end;font-weight:700}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;font-weight:700;min-height:40px;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.list{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:14px;text-decoration:none;color:inherit;cursor:pointer;background:var(--bg)}
+.row:hover{border-color:var(--ink)}
+.row h3{font-size:16px}.row .sub{font-size:13px;color:var(--mut);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dates{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.dt{border-radius:8px;padding:3px 8px;font-size:12px;background:var(--card);white-space:nowrap}
+.dt b{font-weight:800}
+.dt.due{border:1px solid var(--warn);color:var(--warn);background:transparent}
+.tot{text-align:end;line-height:1.1}.tot b{display:block;font-size:28px;font-weight:800}.tot span{font-size:12px;color:var(--mut)}
+select{font:inherit;font-size:15px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);min-height:40px}
+.sum{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 6px}.sum div{background:var(--card);border-radius:12px;padding:10px 14px}.sum b{display:block;font-size:24px;font-weight:800;line-height:1.1}.sum span{font-size:12px;color:var(--mut)}
+.sum .hl{background:var(--acc);color:var(--accink)}.sum .hl span{color:var(--accink)}
+.feed{display:grid;gap:10px}
+.fi{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center;cursor:pointer}
+.fi img,.fi .ph{width:64px;height:64px;border-radius:10px;object-fit:cover;background:var(--card)}
+.fi .sub{font-size:13px;color:var(--mut)}
+/* forms */
+form{display:grid;gap:14px;max-width:640px}
+fieldset{border:1px solid var(--line);border-radius:16px;padding:16px;margin:0;display:grid;gap:14px}
+legend{font-weight:800;padding:0 6px;font-size:16px}
+label{display:grid;gap:6px;font-weight:700;font-size:14px}
+label small,.hint{font-weight:500;color:var(--mut);font-size:13px}
+input[type=text],input[type=tel],input[type=email],input[type=url],input[type=number],input[type=search],input[type=date],textarea{font:inherit;font-size:16px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%;min-height:46px}
+textarea{min-height:80px;resize:vertical}
+input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:500}
+.check input{width:22px;height:22px;flex:none;margin-top:1px;accent-color:var(--ink)}
+.btn{font:inherit;font-weight:800;font-size:16px;border:0;border-radius:12px;padding:12px 18px;min-height:48px;cursor:pointer;background:var(--ink);color:var(--bg);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.acc{background:var(--acc);color:var(--accink)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.bad{background:transparent;color:var(--bad);border:1px solid currentColor}
+.btn[disabled]{opacity:.5;cursor:wait}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
+.pic{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--card)}
+.pic img{width:100%;height:100%;object-fit:cover;display:block}
+.pic button{position:absolute;top:4px;right:4px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:16px;cursor:pointer}
+.pic .old{position:absolute;left:0;right:0;bottom:0;background:rgba(161,77,0,.9);color:#fff;font-size:10px;padding:2px 4px;text-align:center}
+.err{color:var(--bad);font-size:14px;font-weight:700}
+.prog{font-size:14px;color:var(--mut)}
+/* detail */
+.det{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px;align-items:start}
+.info{display:grid;gap:4px;font-size:15px}
+.info div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.info span{color:var(--mut)}
+.info a{overflow-wrap:anywhere}
+.gal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.gal img{flex:none;width:150px;height:150px;object-fit:cover;border-radius:12px;scroll-snap-align:start;cursor:zoom-in;background:var(--card)}
+.qr{background:#fff;color:#101418;border-radius:16px;padding:16px;text-align:center;border:1px solid var(--line)}
+.qr img{width:100%;max-width:220px;image-rendering:pixelated}
+.qr b{display:block;font-size:20px}
+.tl{display:grid;gap:12px;border-left:3px solid var(--line);padding-left:16px;margin-left:6px}
+.ev{position:relative}
+.ev::before{content:"";position:absolute;left:-24px;top:4px;width:13px;height:13px;border-radius:50%;background:var(--acc);border:2px solid var(--ink)}
+.ev .meta{font-size:13px;color:var(--mut)}
+.ev .gal img{width:110px;height:110px}
+.badge{display:inline-block;background:var(--ink);color:var(--bg);font-size:12px;font-weight:800;border-radius:6px;padding:2px 8px;margin-right:6px}
+.lnk{background:none;border:0;padding:0;font:inherit;font-size:13px;color:var(--bad);text-decoration:underline;cursor:pointer;min-height:32px}
+#lb,#dlg{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;place-items:center;z-index:20;padding:16px}
+#lb.on,#dlg.on{display:grid}
+#lb img{max-width:100%;max-height:90vh;border-radius:8px}
+#dlg .box{background:var(--bg);color:var(--ink);border-radius:16px;padding:20px;max-width:420px;display:grid;gap:14px}
+.ok-panel{display:grid;gap:14px;max-width:640px}
+@media(max-width:760px){.hero,.cols,.det{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) auto}}
+@media(prefers-reduced-motion:no-preference){.fl{transition:width .4s}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top"><div class="logo"><i></i></div><div class="brand">Bucket Sealtape · Kenari<small>Pantau pemberian bucket per toko</small></div></div>
+  <nav><a href="#dashboard" data-v="dashboard">Dashboard</a><a href="#daftar" data-v="daftar">Daftar toko baru</a><a href="#berikan" data-v="berikan">Pemberian ulang</a></nav>
+</div></header>
+<main class="wrap">
+<div id="status" class="note" style="margin-bottom:16px">Memuat data…</div>
+
+<section id="v-dashboard" class="view">
+  <div class="hero">
+    <div class="slab"><div class="big" id="d-big">0</div><p id="d-bigtxt">bucket sealtape sudah diberikan</p><p id="d-cost" style="font-size:22px;font-weight:800;margin-top:14px"></p><p id="d-bigsub" style="font-size:14px"></p><div id="d-harga" style="font-size:14px;margin-top:8px"></div></div>
+    <div class="kpis" id="d-kpis"></div>
+  </div>
+  <div class="cols">
+    <div><h2>Bucket terbanyak per toko</h2><div class="bars" id="d-prog"></div>
+      <h2>Pemberian per bulan</h2><div class="bars" id="d-month"></div></div>
+    <div><h2>Pemberian terbaru</h2><div class="feed" id="d-feed"></div></div>
+  </div>
+  <h2>Semua toko</h2>
+  <div class="tools">
+    <input type="search" id="d-q" placeholder="Cari nama toko, PIC, kode…" style="max-width:320px">
+    <button class="chip on" data-f="all">Semua</button><button class="chip" data-f="due">Perlu dikunjungi</button><select id="d-sort" aria-label="Urutkan"><option value="nama">Urut nama toko</option><option value="bucket">Bucket terbanyak</option><option value="last">Pemberian terbaru</option><option value="old">Paling lama tidak dikunjungi</option></select>
+    <span id="d-csvs" style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap" hidden><button class="btn ghost" id="d-csv" style="font-size:14px;min-height:40px">CSV toko</button><button class="btn ghost" id="d-csv2" style="font-size:14px;min-height:40px">CSV pemberian</button><button class="btn" id="d-xl" style="font-size:14px;min-height:40px">Unduh Excel + foto</button></span>
+  </div>
+  <div class="prog" id="d-xlprog" style="margin-bottom:8px"></div>
+  <div class="list" id="d-list"></div>
+  <h2>Per PIC internal</h2><div class="bars" id="d-team"></div>
+</section>
+
+<section id="v-daftar" class="view">
+  <h1>Daftar toko baru</h1>
+  <p class="hint" style="margin:6px 0 18px">Isi data toko, lalu catat penyerahan bucket pertama. Tanggal dan jam tercatat otomatis.</p>
+  <form id="f-daftar" novalidate>
+    <fieldset><legend>PIC internal</legend>
+      <label>PIC internal (petugas Onda)<small>Nama tim internal yang mendaftarkan dan menyerahkan bucket.</small><input type="text" id="r-pici" list="pici-list" autocomplete="off" required></label>
+    </fieldset>
+    <fieldset><legend>Data PIC toko</legend>
+      <label>Nama PIC toko<input type="text" id="r-pic" autocomplete="off" required></label>
+      <label>Nomor WhatsApp<small>Contoh: 0812 3456 7890</small><input type="tel" id="r-wa" inputmode="tel" required></label>
+      <label>Email<input type="email" id="r-email" inputmode="email" required></label>
+    </fieldset>
+    <fieldset><legend>Data toko</legend>
+      <label>Nama toko<input type="text" id="r-nama" required></label>
+      <label>Alamat toko<textarea id="r-alamat" required></textarea></label>
+      <label>Link Google Maps toko<small>Buka Google Maps, cari toko, tekan Bagikan lalu Salin link, tempel di sini.</small><input type="url" id="r-maps" inputmode="url" placeholder="https://maps.app.goo.gl/…" required></label>
+      <a class="btn ghost" id="r-mapsbtn" href="https://www.google.com/maps/search/?api=1&query=toko+teknik+kenari+jakarta" target="_blank" rel="noopener" style="justify-self:start;font-size:14px">Buka Google Maps</a>
+      <div><b style="font-size:14px">Foto toko (1 sampai 5)</b><p class="hint" style="margin:2px 0 8px">Tampak depan, papan nama, etalase.</p><div class="pics" id="p-toko"></div><div class="btns" style="margin-top:8px"><label class="btn ghost" style="font-size:14px">Ambil foto<input type="file" accept="image/*" capture="environment" data-p="toko" hidden></label><label class="btn ghost" style="font-size:14px">Pilih dari galeri<input type="file" accept="image/*" multiple data-p="toko" hidden></label></div></div>
+    </fieldset>
+    <fieldset><legend>Validasi pemberian bucket pertama</legend>
+      <label>Tanggal pemberian<small>Otomatis hari ini. Ubah jika bucket diserahkan di hari lain.</small><input type="date" id="r-tgl" required></label>
+      <label>Jumlah bucket diberikan<input type="number" id="r-jml" min="1" value="1" inputmode="numeric"></label>
+      <label>Diterima oleh<small>Kosongkan jika diterima langsung oleh PIC.</small><input type="text" id="r-terima"></label>
+      <div><b style="font-size:14px">Foto bukti serah terima (1 sampai 3)</b><p class="hint" style="margin:2px 0 8px">Foto bucket di toko bersama penerima. Nama toko dan waktu dicetak otomatis di foto.</p><div class="pics" id="p-bukti1"></div><div class="btns" style="margin-top:8px"><label class="btn ghost" style="font-size:14px">Ambil foto<input type="file" accept="image/*" capture="environment" data-p="bukti1" hidden></label><label class="btn ghost" style="font-size:14px">Pilih dari galeri<input type="file" accept="image/*" multiple data-p="bukti1" hidden></label></div></div>
+      <label>Catatan<textarea id="r-cat" placeholder="Opsional"></textarea></label>
+      <label class="check"><input type="checkbox" id="r-ok"> Saya menyatakan bucket sealtape sudah diserahkan langsung di toko ini.</label>
+    </fieldset>
+    <div class="err" id="r-err"></div><div class="prog" id="r-prog"></div>
+    <button class="btn acc" id="r-save" type="submit">Simpan pendaftaran & pemberian pertama</button>
+  </form>
+  <div id="r-done" class="ok-panel" hidden></div>
+</section>
+
+<section id="v-berikan" class="view">
+  <h1>Pemberian ulang</h1>
+  <p class="hint" style="margin:6px 0 16px">Pindai QR yang ditempel di toko, atau cari nama toko di bawah.</p>
+  <div class="btns" style="margin-bottom:10px"><label class="btn acc">Pindai QR toko<input type="file" accept="image/*" capture="environment" id="s-scan" hidden></label></div>
+  <p class="hint" style="margin:0 0 16px">Bisa juga arahkan kamera bawaan HP ke QR; link akan langsung membuka halaman toko.</p>
+  <div class="err" id="s-err"></div>
+  <input type="search" id="s-q" placeholder="Cari nama toko, PIC, alamat atau kode…" style="margin-bottom:12px">
+  <div class="list" id="s-list"></div>
+</section>
+
+<section id="v-toko" class="view">
+  <a href="#dashboard" class="hint" style="display:inline-block;margin-bottom:8px">← Kembali</a>
+  <div id="t-head"></div>
+  <div class="det">
+    <div>
+      <div id="t-formwrap">
+      <h2 id="t-ftitle">Catat pemberian</h2>
+      <div id="t-warn"></div>
+      <form id="f-beri" novalidate>
+        <fieldset><legend id="t-legend">Validasi pemberian</legend>
+          <label>PIC internal (petugas Onda)<small>Nama tim internal yang menyerahkan bucket.</small><input type="text" id="b-pici" list="pici-list" autocomplete="off" required></label>
+          <label>Tanggal pemberian<small>Otomatis hari ini. Ubah jika bucket diserahkan di hari lain.</small><input type="date" id="b-tgl" required></label>
+          <label>Jumlah bucket diberikan<input type="number" id="b-jml" min="1" value="1" inputmode="numeric"></label>
+          <label>Diterima oleh<small>Kosongkan jika diterima langsung oleh PIC.</small><input type="text" id="b-terima"></label>
+          <div><b style="font-size:14px">Foto bukti serah terima (1 sampai 3)</b><p class="hint" style="margin:2px 0 8px">Nama toko dan waktu dicetak otomatis di foto.</p><div class="pics" id="p-bukti2"></div><div class="btns" style="margin-top:8px"><label class="btn ghost" style="font-size:14px">Ambil foto<input type="file" accept="image/*" capture="environment" data-p="bukti2" hidden></label><label class="btn ghost" style="font-size:14px">Pilih dari galeri<input type="file" accept="image/*" multiple data-p="bukti2" hidden></label></div></div>
+          <label>Catatan<textarea id="b-cat" placeholder="Opsional, misalnya stok bucket sebelumnya sudah terjual"></textarea></label>
+          <label class="check"><input type="checkbox" id="b-ok"> Saya menyatakan bucket sealtape sudah diserahkan langsung di toko ini.</label>
+          <label class="check" id="b-dupwrap" hidden><input type="checkbox" id="b-dup"> Saya yakin ini pemberian baru, bukan data ganda.</label>
+        </fieldset>
+        <div class="err" id="b-err"></div><div class="prog" id="b-prog"></div>
+        <button class="btn acc" id="b-save" type="submit">Simpan pemberian</button>
+      </form>
+      </div>
+      <h2>Riwayat pemberian</h2>
+      <div class="tl" id="t-tl"></div>
+    </div>
+    <div>
+      <div class="qr" id="t-qr"></div>
+      <h2>Data toko</h2>
+      <div class="gal" id="t-gal"></div>
+      <div class="info" id="t-info"></div>
+      <div style="margin-top:16px" id="t-xlwrap"><button class="btn ghost" id="t-xl" style="font-size:14px">Unduh Excel toko ini + foto</button><div class="prog" id="t-xlprog"></div></div>
+      <div id="t-admin" style="margin-top:20px"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<datalist id="pici-list"></datalist>
+<div id="lb"><img alt="Foto"></div>
+<div id="dlg"><div class="box"><p id="dlg-t" style="margin:0"></p><div class="btns"><button class="btn bad" id="dlg-y">Hapus</button><button class="btn ghost" id="dlg-n">Batal</button></div></div></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"></script>
+<script src="backend.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+<script>
+{
+const APP_URL = location.origin + location.pathname;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BLN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+const DAY = 864e5, DUE_DAYS = 28, DUP_DAYS = 21;
+const fD = ms => { const d = new Date(ms); return d.getDate()+' '+BLN[d.getMonth()]+' '+d.getFullYear(); };
+const fDs = ms => { const d = new Date(ms); return d.getDate()+' '+BLN[d.getMonth()]; };
+const fT = ms => { const d = new Date(ms); return String(d.getHours()).padStart(2,'0')+'.'+String(d.getMinutes()).padStart(2,'0'); };
+const fDT = ms => fD(ms)+', '+fT(ms);
+const fW = e => e.tglSaja ? fD(e.waktu) : fDT(e.waktu);
+const ymd = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function setToday(i){ const el = $('#'+i+'-tgl'), t = ymd(new Date()); el.max = t; if (!el.value) el.value = t; }
+function readDate(i){ const v = $('#'+i+'-tgl').value, m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v); if (!m) return null;
+  if (v === ymd(new Date())) return {w: Date.now(), only: false};
+  return {w: new Date(+m[1], +m[2]-1, +m[3], 12, 0).getTime(), only: true}; }
+const keOf = b => { const a = BY.get(b.toko) || [], i = a.findIndex(x => x.waktu === b.waktu && x.foto === b.foto); return i >= 0 ? i+1 : b.ke; };
+const img = id => window.BACKEND ? BACKEND.imgUrl(id) : '';
+const rid = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 'abcdefghjkmnpqrstuvwxyz23456789'[b % 31]).join('');
+const safeUrl = u => /^https:\/\//i.test(u||'') ? u : '';
+const waLink = w => { let d = String(w||'').replace(/\D/g,''); if (d.startsWith('0')) d = '62'+d.slice(1); else if (d.startsWith('8')) d = '62'+d; return 'https://wa.me/'+d; };
+const normWa = w => { let d = String(w||'').replace(/\D/g,''); if (d.startsWith('62')) d = '0'+d.slice(2); else if (d.startsWith('8')) d = '0'+d; return d; };
+
+let HARGA = 264000;
+const rp = n => 'Rp '+Math.round(n).toLocaleString('id-ID');
+const rpk = n => n >= 1e6 ? 'Rp '+(n/1e6).toLocaleString('id-ID',{maximumFractionDigits:2})+' jt' : rp(n);
+const cost = b => (+b.jumlah||0) * (+b.harga || HARGA);
+let db = null, assets = null, user = null, downloads = null, me = null, canWrite = true, isAdmin = false;
+let TOKO = new Map(), BERI = new Map(), BY = new Map();
+let ready = {t:false, b:false};
+const names = {};
+let view = 'dashboard', curId = null, filt = 'all';
+const photos = {toko:[], bukti1:[], bukti2:[]};
+const LIM = {toko:5, bukti1:3, bukti2:3};
+
+function status(t, cls){ const s = $('#status'); s.hidden = !t; s.textContent = t||''; s.className = 'note'+(cls?' '+cls:''); }
+
+/* ---------- derived data ---------- */
+function derive(){
+  BY = new Map();
+  for (const id of TOKO.keys()) BY.set(id, []);
+  for (const [id, b] of BERI) { if (!BY.has(b.toko)) continue; BY.get(b.toko).push({id, ...b}); }
+  for (const a of BY.values()) a.sort((x,y) => x.waktu - y.waktu);
+}
+function stOf(id){
+  const a = BY.get(id)||[], last = a[a.length-1];
+  const n = a.length, since = last ? (Date.now()-last.waktu)/DAY : Infinity;
+  return {a, n, last, since, due: since >= DUE_DAYS, total: a.reduce((x,e) => x + (+e.jumlah||0), 0), biaya: a.reduce((x,e) => x + cost(e), 0)};
+}
+function nm(id){ return names[id] || (id && id === me ? 'Anda' : 'Petugas'); }
+const pi = x => (x && x.picInternal) || nm(x && x.oleh);
+const PK = 'bs-pici';
+function lastPici(){ try { return localStorage.getItem(PK) || ''; } catch(e) { return ''; } }
+function savePici(v){ try { localStorage.setItem(PK, v); } catch(e) {} }
+let nameBusy = false;
+async function ensureNames(){
+  if (!user || nameBusy) return;
+  const ids = [...new Set([...TOKO.values(), ...BERI.values()].map(x => x.oleh).filter(x => x && !(x in names)))];
+  if (!ids.length) return;
+  nameBusy = true;
+  try { const ps = await user.profiles(ids); for (const i of ids) names[i] = (ps && ps[i] && ps[i].name) || ''; } catch(e) { for (const i of ids) names[i] = ''; }
+  nameBusy = false; render();
+}
+
+/* ---------- routing ---------- */
+function route(){
+  const h = location.hash.slice(1);
+  if (h.startsWith('t-')) { view = 'toko'; if (curId !== h.slice(2)) { curId = h.slice(2); resetBeri(); } }
+  else view = ['daftar','berikan'].includes(h) ? h : 'dashboard';
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-'+view));
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.v === view || (view==='toko' && a.dataset.v==='berikan')));
+  render(); scrollTo(0,0);
+}
+addEventListener('hashchange', route);
+
+/* ---------- render ---------- */
+function datesHtml(id, full){
+  const s = stOf(id);
+  let h = s.a.map((e,i) => `<span class="dt">${full?`<b>Ke-${i+1}</b> · `:''}${esc(full ? fW(e) : fDs(e.waktu))} · <b>${esc(e.jumlah)} bucket</b></span>`).join('');
+  if (!s.a.length) h = '<span class="dt">Belum ada pemberian</span>';
+  else if (s.due) h += `<span class="dt due">${Math.floor(s.since)} hari sejak terakhir</span>`;
+  return `<div class="dates">${h}</div>`;
+}
+function rowHtml(id){
+  const t = TOKO.get(id), s = stOf(id);
+  return `<a class="row" href="#t-${esc(id)}"><div><h3>${esc(t.nama)}</h3><div class="sub">${esc(t.kode)} · ${esc(t.pic)} · ${esc(t.alamat)}</div>${datesHtml(id)}</div><div class="tot"><b>${s.total}</b><span>bucket · ${s.n}x</span><span style="display:block">${esc(rpk(s.biaya))}</span></div></a>`;
+}
+function match(t, q){ return !q || [t.nama,t.pic,t.kode,t.alamat,t.wa].join(' ').toLowerCase().includes(q); }
+function sortedIds(how){
+  const ids = [...TOKO.keys()], nmz = id => TOKO.get(id).nama||'', lw = id => { const l = stOf(id).last; return l ? l.waktu : 0; };
+  const by = {bucket: (a,b) => stOf(b).total - stOf(a).total, last: (a,b) => lw(b) - lw(a), old: (a,b) => lw(a) - lw(b)}[how];
+  return ids.sort((a,b) => (by && by(a,b)) || nmz(a).localeCompare(nmz(b)));
+}
+
+function renderDash(){
+  const ids = [...TOKO.keys()], nT = ids.length, all = [...BERI.values()].filter(b => TOKO.has(b.toko));
+  const buckets = all.reduce((s,b) => s + (+b.jumlah||0), 0);
+  let due = 0, active = 0; for (const id of ids) { const s = stOf(id); if (s.due) due++; if (s.last && s.since < 30) active++; }
+  $('#d-big').textContent = buckets.toLocaleString('id-ID');
+  $('#d-bigtxt').textContent = 'bucket sealtape sudah diberikan ke '+nT+' toko';
+  const biaya = all.reduce((x,b) => x + cost(b), 0);
+  $('#d-cost').textContent = 'Total biaya '+rp(biaya);
+  renderHarga();
+  $('#d-bigsub').textContent = nT ? `${all.length} kali serah terima tercatat dengan foto bukti.` : 'Belum ada toko terdaftar. Mulai dari menu Daftar toko baru.';
+  const k = [[nT,'Toko terdaftar'],[nT ? (buckets/nT).toLocaleString('id-ID',{maximumFractionDigits:1}) : 0,'Rata-rata bucket per toko'],[due,'Perlu dikunjungi (≥ 4 minggu)'],[rpk(nT ? biaya/nT : 0),'Rata-rata biaya per toko']];
+  $('#d-kpis').innerHTML = k.map(([v,l]) => `<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join('');
+  const top = sortedIds('bucket').filter(id => stOf(id).total).slice(0, 8), tmax = Math.max(1, ...top.map(id => stOf(id).total));
+  $('#d-prog').innerHTML = top.length ? top.map((id,i) => `<a class="bar" href="#t-${esc(id)}" style="text-decoration:none"><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(TOKO.get(id).nama)}</span><div class="tr"><div class="fl${i===0?' a':''}" style="width:${stOf(id).total/tmax*100}%"></div></div><em>${stOf(id).total} · ${esc(rpk(stOf(id).biaya))}</em></a>`).join('') : '<p class="hint">Belum ada data.</p>';
+  const m = {}, mc = {}; for (const b of all) { const d = new Date(b.waktu), key = d.getFullYear()*100+d.getMonth(); m[key] = (m[key]||0) + (+b.jumlah||0); mc[key] = (mc[key]||0) + cost(b); }
+  const keys = Object.keys(m).sort(), mx = Math.max(1, ...Object.values(m));
+  $('#d-month').innerHTML = keys.length ? keys.map(kk => `<div class="bar"><span>${BLN[kk%100]} ${Math.floor(kk/100)}</span><div class="tr"><div class="fl" style="width:${m[kk]/mx*100}%"></div></div><em>${m[kk]} · ${esc(rpk(mc[kk]))}</em></div>`).join('') : '<p class="hint">Belum ada data.</p>';
+  const recent = [...BERI.entries()].filter(([,b]) => TOKO.has(b.toko)).sort((a,b) => b[1].waktu - a[1].waktu).slice(0,8);
+  $('#d-feed').innerHTML = recent.length ? recent.map(([,b]) => { const t = TOKO.get(b.toko), f = (b.foto||[])[0];
+    return `<a class="fi" href="#t-${esc(b.toko)}" style="text-decoration:none">${f?`<img src="${img(f)}" alt="" loading="lazy">`:'<div class="ph"></div>'}<div><b>${esc(t.nama)}</b> <span class="badge">${esc(b.jumlah)} bucket</span><div class="sub">${esc(fW(b))} · pemberian ke-${keOf(b)} · ${esc(pi(b))}</div></div></a>`; }).join('') : '<p class="hint">Belum ada pemberian.</p>';
+  const q = $('#d-q').value.trim().toLowerCase();
+  const list = sortedIds($('#d-sort').value).filter(id => match(TOKO.get(id), q) && (filt==='all' || (filt==='due' && stOf(id).due)));
+  $('#d-list').innerHTML = list.length ? list.map(rowHtml).join('') : `<p class="hint">${nT ? 'Tidak ada toko yang cocok.' : 'Belum ada toko.'}</p>`;
+  const tm = {}; for (const b of all) { const k = pi(b); tm[k] = (tm[k]||0) + 1; }
+  const tk = Object.keys(tm).sort((a,b) => tm[b]-tm[a]), tmx = Math.max(1, ...Object.values(tm));
+  $('#d-team').innerHTML = tk.length ? tk.map(o => `<div class="bar"><span>${esc(o)}</span><div class="tr"><div class="fl" style="width:${tm[o]/tmx*100}%"></div></div><em>${tm[o]}x</em></div>`).join('') : '<p class="hint">Belum ada data.</p>';
+}
+
+function renderPick(){
+  const q = $('#s-q').value.trim().toLowerCase();
+  const list = sortedIds().filter(id => match(TOKO.get(id), q));
+  $('#s-list').innerHTML = list.length ? list.map(rowHtml).join('') : `<p class="hint">${TOKO.size ? 'Tidak ada toko yang cocok.' : 'Belum ada toko terdaftar.'}</p>`;
+}
+
+function qrUrl(id){ const t = TOKO.get(id); return APP_URL ? APP_URL+'#t-'+id : 'BSKENARI:'+id+':'+(t?t.kode:''); }
+function qrImg(text, cell){ if (!window.qrcode) return ''; const q = qrcode(0,'M'); q.addData(text); q.make(); return q.createDataURL(cell||6, 2); }
+
+function renderToko(){
+  const id = curId, t = TOKO.get(id);
+  if (!t) { $('#t-head').innerHTML = `<h1>Toko tidak ditemukan</h1><p class="hint">${ready.t ? 'Toko ini belum terdaftar atau sudah dihapus.' : 'Memuat…'}</p>`; ['#t-tl','#t-qr','#t-gal','#t-info','#t-admin','#t-warn'].forEach(s => $(s).innerHTML=''); $('#t-formwrap').hidden = true; return; }
+  const s = stOf(id);
+  $('#t-head').innerHTML = `<h1>${esc(t.nama)}</h1><p class="hint" style="margin:6px 0 12px">${esc(t.kode)} · ${esc(t.alamat)}</p><div class="sum"><div class="hl"><b>${s.total}</b><span>bucket diterima</span></div><div><b>${esc(rpk(s.biaya))}</b><span>biaya</span></div><div><b>${s.n}x</b><span>pemberian</span></div><div><b>${s.a.length ? esc(fDs(s.a[0].waktu)) : '—'}</b><span>pertama</span></div><div><b>${s.last ? esc(fDs(s.last.waktu)) : '—'}</b><span>terakhir${s.last ? ' · '+Math.floor(s.since)+' hari lalu' : ''}</span></div></div>${datesHtml(id, true)}`;
+  $('#t-formwrap').hidden = !canWrite;
+  const ke = s.n + 1;
+  $('#t-ftitle').textContent = 'Catat pemberian ke-'+ke;
+  $('#t-legend').textContent = 'Validasi pemberian ke-'+ke;
+  let w = '';
+  if (s.last && s.since < DUP_DAYS) w += `<div class="note warn" style="margin-bottom:12px">Toko ini sudah menerima bucket ${Math.floor(s.since)} hari lalu (${esc(fW(s.last))}). Pastikan ini bukan data ganda.</div>`;
+  $('#t-warn').innerHTML = w;
+  $('#b-dupwrap').hidden = !(s.last && s.since < DUP_DAYS);
+  $('#t-tl').innerHTML = s.a.length ? s.a.map((e,i) => [e,i+1]).reverse().map(([e,k]) => `<div class="ev"><h3><span class="badge">Ke-${k}</span>${esc(fW(e))}</h3>${e.dicatat && ymd(new Date(e.dicatat)) !== ymd(new Date(e.waktu)) ? `<div class="meta">Diinput ${esc(fDT(e.dicatat))}</div>` : ''}<div class="meta">${esc(e.jumlah)} bucket · diterima ${esc(e.penerima || t.pic)} · PIC internal <b>${esc(pi(e))}</b></div>${e.catatan?`<p style="margin:4px 0;font-size:14px">${esc(e.catatan)}</p>`:''}<div class="gal" style="margin-top:6px">${(e.foto||[]).map(f => `<img src="${img(f)}" data-full="${img(f)}" alt="Foto bukti" loading="lazy">`).join('')}</div>${isAdmin?`<button class="lnk" data-delb="${esc(e.id)}">Hapus catatan ini</button>`:''}</div>`).join('') : '<p class="hint">Belum ada pemberian.</p>';
+  const q = qrImg(qrUrl(id), 6);
+  $('#t-qr').innerHTML = `${q?`<img src="${q}" alt="QR toko">`:''}<b>${esc(t.kode)}</b><div style="font-size:14px;margin-bottom:10px">${esc(t.nama)}</div><div class="btns" style="justify-content:center">${downloads?'<button class="btn" id="t-dlqr" style="font-size:14px">Unduh QR untuk dicetak</button>':'<span style="font-size:13px">Tekan lama gambar QR untuk menyimpan.</span>'}</div>${APP_URL?'':'<p style="font-size:12px;margin:8px 0 0">QR ini dibaca lewat tombol Pindai QR di aplikasi.</p>'}`;
+  $('#t-gal').innerHTML = (t.foto||[]).map(f => `<img src="${img(f)}" data-full="${img(f)}" alt="Foto toko" loading="lazy">`).join('');
+  const mp = safeUrl(t.maps);
+  const rows = [['PIC', esc(t.pic)], ['WhatsApp', `<a href="${esc(waLink(t.wa))}" target="_blank" rel="noopener">${esc(t.wa)}</a>`], ['Email', esc(t.email)], ['Alamat', esc(t.alamat)], ['Google Maps', mp ? `<a href="${esc(mp)}" target="_blank" rel="noopener">Buka lokasi</a>` : esc(t.maps)], ['PIC internal', esc(pi(t))], ['Didaftarkan', esc(fDT(t.dibuat))]];
+  $('#t-info').innerHTML = rows.map(([a,b]) => `<div><span>${a}</span><span style="color:var(--ink)">${b}</span></div>`).join('');
+  $('#t-xlwrap').hidden = !downloads;
+  $('#t-admin').innerHTML = isAdmin ? '<button class="btn bad" id="t-del" style="font-size:14px">Hapus toko & semua riwayatnya</button>' : '';
+}
+
+function render(){
+  derive();
+  if (view === 'dashboard') renderDash();
+  else if (view === 'berikan') renderPick();
+  else if (view === 'toko') renderToko();
+  $('#d-csvs').hidden = !downloads || !TOKO.size;
+  const pl = [...new Set([...TOKO.values(), ...BERI.values()].map(x => x.picInternal).filter(Boolean))].sort();
+  const dl = $('#pici-list'), key = pl.join('|'); if (dl.dataset.k !== key) { dl.dataset.k = key; dl.innerHTML = pl.map(n => `<option value="${esc(n)}">`).join(''); }
+}
+
+function renderHarga(){
+  const el = $('#d-harga'); if (el.querySelector('input')) return;
+  el.innerHTML = `Harga per bucket: <b>${esc(rp(HARGA))}</b>${isAdmin ? ' · <button class="lnk" style="color:inherit" id="h-edit">Ubah</button>' : ''}`;
+}
+document.addEventListener('click', async e => {
+  if (e.target.id === 'h-edit') { $('#d-harga').innerHTML = `<input type="number" id="h-val" value="${HARGA}" min="0" inputmode="numeric" style="max-width:160px;min-height:40px;padding:8px"> <button class="btn" id="h-save" style="min-height:40px;font-size:14px;padding:8px 14px">Simpan</button> <button class="lnk" style="color:inherit" id="h-cancel">Batal</button><div style="font-size:12px;margin-top:4px">Harga baru berlaku untuk pemberian berikutnya. Pemberian lama tetap memakai harga saat dicatat.</div>`; $('#h-val').focus(); }
+  if (e.target.id === 'h-cancel') { $('#d-harga').innerHTML = ''; renderHarga(); }
+  if (e.target.id === 'h-save') { const v = parseInt($('#h-val').value, 10); if (!(v >= 0)) return; e.target.disabled = true;
+    try { await db.doc('config/harga').set({harga: v}); HARGA = v; $('#d-harga').innerHTML = ''; render(); } catch(x) { e.target.disabled = false; } }
+});
+
+/* ---------- photos ---------- */
+function renderPics(k){
+  $('#p-'+k).innerHTML = photos[k].map((p,i) => `<div class="pic"><img src="${p.url}" alt=""><button type="button" data-rm="${k}:${i}" aria-label="Hapus foto">×</button>${p.old?'<div class="old">Foto lama</div>':''}</div>`).join('');
+}
+document.addEventListener('change', e => {
+  const inp = e.target; if (!inp.dataset || !inp.dataset.p) return;
+  const k = inp.dataset.p;
+  for (const f of inp.files) {
+    if (photos[k].length >= LIM[k]) { alertErr(k, 'Maksimal '+LIM[k]+' foto.'); break; }
+    if (!f.type.startsWith('image/')) continue;
+    photos[k].push({file: f, url: URL.createObjectURL(f), old: k !== 'toko' && Date.now() - f.lastModified > DAY});
+  }
+  inp.value = ''; renderPics(k);
+});
+function alertErr(k, m){ const el = k === 'bukti2' ? $('#b-err') : $('#r-err'); el.textContent = m; }
+document.addEventListener('click', e => {
+  const rm = e.target.closest('[data-rm]');
+  if (rm) { const [k,i] = rm.dataset.rm.split(':'); URL.revokeObjectURL(photos[k][i].url); photos[k].splice(+i,1); renderPics(k); return; }
+  const im = e.target.closest('img[data-full]');
+  if (im) { $('#lb img').src = im.dataset.full; $('#lb').classList.add('on'); return; }
+  if (e.target.closest('#lb')) { $('#lb').classList.remove('on'); return; }
+  const db1 = e.target.closest('[data-delb]'); if (db1) { askDel('Hapus catatan pemberian ini? Foto tetap tersimpan, tetapi catatannya hilang dari dashboard.', () => db.doc('pemberian/'+db1.dataset.delb).delete()); return; }
+  if (e.target.closest('#t-del')) { const id = curId; askDel('Hapus toko ini beserta semua riwayat pemberiannya? Tindakan ini tidak bisa dibatalkan.', async () => { for (const b of stOf(id).a) await db.doc('pemberian/'+b.id).delete(); await db.doc('toko/'+id).delete(); location.hash = 'dashboard'; }); return; }
+  if (e.target.closest('#t-dlqr')) { dlQr(curId); return; }
+  const ch = e.target.closest('.chip'); if (ch) { filt = ch.dataset.f; document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === ch)); renderDash(); }
+});
+let dlgFn = null;
+function askDel(t, fn){ $('#dlg-t').textContent = t; dlgFn = fn; $('#dlg').classList.add('on'); }
+$('#dlg-n').onclick = () => $('#dlg').classList.remove('on');
+$('#dlg-y').onclick = async () => { const f = dlgFn; $('#dlg').classList.remove('on'); try { await f(); } catch(e) { status('Gagal menghapus: '+(e.message||e.code), 'bad'); } };
+
+async function loadImg(file){
+  const u = URL.createObjectURL(file);
+  try { return await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Foto tidak bisa dibaca. Coba ambil ulang dalam format JPG.')); i.src = u; }); }
+  finally { setTimeout(() => URL.revokeObjectURL(u), 1000); }
+}
+async function shrink(file, stamp){
+  const im = await loadImg(file);
+  const r = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight));
+  const c = document.createElement('canvas'); c.width = Math.round(im.naturalWidth*r); c.height = Math.round(im.naturalHeight*r);
+  const x = c.getContext('2d'); x.drawImage(im, 0, 0, c.width, c.height);
+  if (stamp) { const fs = Math.max(14, Math.round(c.width/38)), h = fs*2.2;
+    x.fillStyle = 'rgba(16,20,24,.72)'; x.fillRect(0, c.height-h, c.width, h);
+    x.fillStyle = '#ffd84a'; x.font = `700 ${fs}px Manrope, sans-serif`; x.textBaseline = 'middle';
+    x.fillText(stamp, fs*.6, c.height-h/2, c.width - fs*1.2); }
+  return await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('Gagal memproses foto')), 'image/jpeg', .8));
+}
+async function uploadAll(list, stamp, prog, label){
+  const ids = [];
+  for (let i = 0; i < list.length; i++) {
+    prog.textContent = `Mengunggah ${label} ${i+1} dari ${list.length}…`;
+    const blob = await shrink(list[i].file, stamp);
+    let r; try { r = await assets.upload(blob); } catch(e) { await new Promise(z => setTimeout(z, 1200)); r = await assets.upload(blob); }
+    ids.push(r.id);
+  }
+  return ids;
+}
+function noUpload(){ return !assets ? 'Aplikasi belum tersambung ke server. Periksa koneksi lalu muat ulang halaman.' : ''; }
+
+/* ---------- registration ---------- */
+$('#r-nama').addEventListener('input', () => { const q = $('#r-nama').value.trim(); $('#r-mapsbtn').href = 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent((q||'toko teknik')+' kenari jakarta'); });
+$('#f-daftar').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = $('#r-err'), prog = $('#r-prog'); err.textContent = '';
+  const v = {pic: $('#r-pic').value.trim(), wa: normWa($('#r-wa').value), email: $('#r-email').value.trim(), nama: $('#r-nama').value.trim(), alamat: $('#r-alamat').value.trim(), maps: $('#r-maps').value.trim()};
+  const jml = parseInt($('#r-jml').value, 10), pici = $('#r-pici').value.trim(), dt = readDate('r');
+  const miss = [];
+  if (!dt) miss.push('tanggal pemberian'); else if (dt.w > Date.now()) miss.push('tanggal pemberian tidak boleh di masa depan');
+  if (!pici) miss.push('PIC internal');
+  if (!v.pic) miss.push('nama PIC'); if (!/^0\d{8,13}$/.test(v.wa)) miss.push('nomor WA yang benar');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) miss.push('email yang benar');
+  if (!v.nama) miss.push('nama toko'); if (!v.alamat) miss.push('alamat');
+  if (!/^https:\/\/\S+$/i.test(v.maps)) miss.push('link Google Maps (diawali https://)');
+  if (!photos.toko.length) miss.push('minimal 1 foto toko');
+  if (!(jml >= 1)) miss.push('jumlah bucket');
+  if (!photos.bukti1.length) miss.push('minimal 1 foto bukti serah terima');
+  if (!$('#r-ok').checked) miss.push('centang pernyataan serah terima');
+  if (miss.length) { err.textContent = 'Lengkapi: '+miss.join(', ')+'.'; return; }
+  const dupe = [...TOKO.entries()].find(([,t]) => t.wa === v.wa);
+  if (dupe) { err.innerHTML = `Nomor WA ini sudah terdaftar untuk <a href="#t-${esc(dupe[0])}">${esc(dupe[1].nama)}</a>. Untuk pemberian berikutnya, buka halaman toko tersebut.`; return; }
+  if (!db) { err.textContent = 'Belum terhubung ke server. Periksa koneksi internet lalu muat ulang halaman.'; return; }
+  const nu = noUpload(); if (nu) { err.textContent = nu; return; }
+  const btn = $('#r-save'); btn.disabled = true;
+  try {
+    const id = rid(8), now = Date.now(), kode = 'KNR-'+id.slice(0,4).toUpperCase();
+    const fotoToko = await uploadAll(photos.toko, '', prog, 'foto toko');
+    const stamp = `${v.nama} · ${dt.only ? fD(dt.w) : fDT(dt.w)} · Ke-1`;
+    const bukti = await uploadAll(photos.bukti1, stamp, prog, 'foto bukti');
+    prog.textContent = 'Menyimpan data…';
+    await db.doc('toko/'+id).set({...v, picInternal: pici, kode, foto: fotoToko, dibuat: now, oleh: me || ''});
+    await db.doc('pemberian/'+id+'-'+now.toString(36)).set({toko: id, ke: 1, picInternal: pici, waktu: dt.w, tglSaja: dt.only, dicatat: now, jumlah: jml, penerima: $('#r-terima').value.trim(), foto: bukti, catatan: $('#r-cat').value.trim(), oleh: me || '', fotoLama: photos.bukti1.some(p => p.old), harga: HARGA});
+    prog.textContent = '';
+    savePici(pici); $('#f-daftar').reset(); $('#r-pici').value = pici; setToday('r'); for (const k of ['toko','bukti1']) { photos[k] = []; renderPics(k); }
+    const q = qrImg(qrUrl(id), 6);
+    const d = $('#r-done'); d.hidden = false; $('#f-daftar').hidden = true;
+    d.innerHTML = `<div class="note good">Tersimpan. ${esc(v.nama)} terdaftar dengan kode ${esc(kode)} dan pemberian ke-1 sudah tercatat.</div><div class="qr">${q?`<img src="${q}" alt="QR toko">`:''}<b>${esc(kode)}</b><div style="font-size:14px">${esc(v.nama)}</div></div><p class="hint" style="margin:0">Cetak QR ini dan tempel di toko agar kunjungan berikutnya cukup dipindai.</p><div class="btns"><a class="btn" href="#t-${esc(id)}">Lihat halaman toko</a><button class="btn ghost" type="button" id="r-again">Daftarkan toko lain</button></div>`;
+    $('#r-again').onclick = () => { d.hidden = true; $('#f-daftar').hidden = false; scrollTo(0,0); };
+    scrollTo(0,0);
+  } catch(x) { err.textContent = 'Gagal menyimpan: '+(x.message||x.code||x)+'. Data form masih ada, silakan coba lagi.'; prog.textContent = ''; }
+  btn.disabled = false;
+});
+
+/* ---------- repeat handover ---------- */
+function resetBeri(){ $('#f-beri').reset(); $('#b-pici').value = lastPici(); setToday('b'); photos.bukti2.forEach(p => URL.revokeObjectURL(p.url)); photos.bukti2 = []; renderPics('bukti2'); $('#b-err').textContent = ''; $('#b-prog').textContent = ''; }
+$('#f-beri').addEventListener('submit', async e => {
+  e.preventDefault();
+  const err = $('#b-err'), prog = $('#b-prog'); err.textContent = '';
+  const id = curId, t = TOKO.get(id); if (!t) return;
+  const s = stOf(id), jml = parseInt($('#b-jml').value, 10), pici = $('#b-pici').value.trim(), dt = readDate('b'), miss = [];
+  if (!pici) miss.push('PIC internal');
+  if (!dt) miss.push('tanggal pemberian'); else if (dt.w > Date.now()) miss.push('tanggal pemberian tidak boleh di masa depan'); else if (dt.w < new Date(new Date(t.dibuat).toDateString()).getTime()) miss.push('tanggal pemberian tidak boleh sebelum toko didaftarkan');
+  if (!(jml >= 1)) miss.push('jumlah bucket');
+  if (!photos.bukti2.length) miss.push('minimal 1 foto bukti serah terima');
+  if (!$('#b-ok').checked) miss.push('centang pernyataan serah terima');
+  const near = dt && s.a.find(e => Math.abs(e.waktu - dt.w) < DUP_DAYS*DAY);
+  if (near) $('#b-dupwrap').hidden = false;
+  if (near && !$('#b-dup').checked) miss.push('konfirmasi bukan data ganda (sudah ada pemberian tanggal '+fD(near.waktu)+')');
+  if (miss.length) { err.textContent = 'Lengkapi: '+miss.join(', ')+'.'; return; }
+  const nu = noUpload(); if (nu) { err.textContent = nu; return; }
+  const btn = $('#b-save'); btn.disabled = true;
+  try {
+    const now = Date.now(), ke = s.a.filter(e => e.waktu <= dt.w).length + 1;
+    const bukti = await uploadAll(photos.bukti2, `${t.nama} · ${dt.only ? fD(dt.w) : fDT(dt.w)} · Ke-${ke}`, prog, 'foto bukti');
+    prog.textContent = 'Menyimpan…';
+    await db.doc('pemberian/'+id+'-'+now.toString(36)).set({toko: id, ke, picInternal: pici, waktu: dt.w, tglSaja: dt.only, dicatat: now, jumlah: jml, penerima: $('#b-terima').value.trim(), foto: bukti, catatan: $('#b-cat').value.trim(), oleh: me || '', fotoLama: photos.bukti2.some(p => p.old), harga: HARGA});
+    savePici(pici); resetBeri();
+    $('#t-warn').innerHTML = `<div class="note good" style="margin-bottom:12px">Pemberian ke-${ke} tersimpan (${esc(dt.only ? fD(dt.w) : fDT(dt.w))}).</div>`;
+  } catch(x) { err.textContent = 'Gagal menyimpan: '+(x.message||x.code||x)+'. Silakan coba lagi.'; prog.textContent = ''; }
+  btn.disabled = false;
+});
+
+/* ---------- scan ---------- */
+$('#s-scan').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = ''; const err = $('#s-err'); err.textContent = '';
+  if (!f) return;
+  if (!window.jsQR) { err.textContent = 'Pemindai belum termuat. Periksa koneksi lalu coba lagi.'; return; }
+  try {
+    const im = await loadImg(f); let txt = null;
+    for (const size of [1000, 1600, 600]) {
+      const r = Math.min(1, size/Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+      c.width = Math.round(im.naturalWidth*r); c.height = Math.round(im.naturalHeight*r);
+      const x = c.getContext('2d', {willReadFrequently: true}); x.drawImage(im, 0, 0, c.width, c.height);
+      const d = x.getImageData(0, 0, c.width, c.height), code = jsQR(d.data, c.width, c.height);
+      if (code) { txt = code.data; break; }
+    }
+    if (!txt) { err.textContent = 'QR tidak terbaca. Foto lebih dekat, pastikan QR terang dan tidak buram.'; return; }
+    const m = txt.match(/#t-([a-z0-9]+)/i) || txt.match(/^BSKENARI:([a-z0-9]+)/i);
+    if (!m || !TOKO.has(m[1])) { err.textContent = 'QR terbaca, tapi bukan QR toko yang terdaftar.'; return; }
+    location.hash = 't-'+m[1];
+  } catch(x) { err.textContent = x.message || 'Gagal membaca foto.'; }
+});
+$('#s-q').addEventListener('input', renderPick);
+$('#d-q').addEventListener('input', renderDash);
+$('#d-sort').addEventListener('change', renderDash);
+
+/* ---------- downloads ---------- */
+async function dlQr(id){
+  const t = TOKO.get(id); if (!t || !downloads) return;
+  const q = qrcode(0,'M'); q.addData(qrUrl(id)); q.make();
+  const n = q.getModuleCount(), cell = 14, pad = 60, W = n*cell + pad*2, H = W + 170;
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0,0,W,H); x.fillStyle = '#ffd84a'; x.fillRect(0,0,W,70);
+  x.fillStyle = '#101418'; x.font = '800 30px Manrope, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('BUCKET SEALTAPE · KENARI', W/2, 35, W-40);
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r,k)) x.fillRect(pad + k*cell, 70 + pad/2 + r*cell, cell, cell);
+  x.font = '800 40px Manrope, sans-serif'; x.fillText(t.kode, W/2, W + 60, W-40);
+  x.font = '500 28px Manrope, sans-serif'; x.fillText(t.nama, W/2, W + 110, W-40);
+  const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+  try { await downloads.save({filename: 'QR-'+t.kode+'.png', data: blob}); } catch(e) {}
+}
+const csvQ = v => '"'+String(v ?? '').replace(/"/g,'""')+'"';
+const csv = rows => '﻿'+rows.map(r => r.map(csvQ).join(',')).join('\r\n');
+const stampName = n => { const d = new Date(); return `${n}-${ymd(d)}.csv`; };
+async function saveCsv(name, text){ try { await downloads.save({filename: stampName(name), data: new Blob([text], {type: 'text/csv'})}); } catch(e) {} }
+$('#d-csv').addEventListener('click', () => {
+  const rows = [['Kode toko','Nama toko','PIC toko','WhatsApp','Email','Alamat','Google Maps','Tanggal daftar','PIC internal pendaftar','Jumlah pemberian','Total bucket','Total biaya (Rp)','Pemberian pertama','Pemberian terakhir']];
+  for (const id of sortedIds()) { const t = TOKO.get(id), s = stOf(id);
+    rows.push([t.kode,t.nama,t.pic,t.wa,t.email,t.alamat,t.maps,ymd(new Date(t.dibuat)),pi(t),s.n,s.total,s.biaya,s.a.length?ymd(new Date(s.a[0].waktu)):'',s.last?ymd(new Date(s.last.waktu)):'']); }
+  saveCsv('toko-bucket-sealtape', csv(rows));
+});
+$('#d-csv2').addEventListener('click', () => {
+  const rows = [['ID pemberian','Kode toko','Nama toko','Pemberian ke','Tanggal pemberian','Jam','Jumlah bucket','Harga per bucket (Rp)','Biaya (Rp)','PIC internal','Diterima oleh','Jumlah foto bukti','Catatan','Diinput pada']];
+  for (const id of sortedIds()) { const t = TOKO.get(id);
+    stOf(id).a.forEach((b,i) => rows.push([b.id,t.kode,t.nama,i+1,ymd(new Date(b.waktu)),b.tglSaja?'':fT(b.waktu),+b.jumlah||0,+b.harga||HARGA,cost(b),pi(b),b.penerima||t.pic,(b.foto||[]).length,b.catatan,b.dicatat?fDT(b.dicatat):fDT(b.waktu)])); }
+  saveCsv('pemberian-bucket-sealtape', csv(rows));
+});
+
+/* ---------- excel with photos ---------- */
+let xlBusy = false;
+async function loadExcel(){
+  if (window.ExcelJS) return;
+  await new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js'; sc.onload = res; sc.onerror = () => rej(new Error('Pustaka Excel gagal dimuat. Periksa koneksi.')); document.head.appendChild(sc); });
+}
+async function thumb(id){
+  const r = await fetch(img(id)); if (!r.ok) throw new Error('foto');
+  const im = await loadImg(await r.blob());
+  const k = Math.min(1, 360 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+  c.width = Math.round(im.naturalWidth*k); c.height = Math.round(im.naturalHeight*k);
+  c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+  return {data: c.toDataURL('image/jpeg', .72), w: c.width, h: c.height};
+}
+async function exportXlsx(ids, fname, progEl){
+  if (xlBusy || !downloads) return; xlBusy = true;
+  const say = t => { progEl.textContent = t; };
+  try {
+    say('Memuat pustaka Excel…'); await loadExcel();
+    const wb = new ExcelJS.Workbook(); wb.creator = 'Bucket Sealtape Kenari';
+    const ev = ids.flatMap(id => stOf(id).a.map((b,i) => ({b, i, t: TOKO.get(id), id})));
+    const jobs = []; for (const id of ids) for (const f of (TOKO.get(id).foto||[]).slice(0,5)) jobs.push(f); for (const e of ev) for (const f of (e.b.foto||[]).slice(0,3)) jobs.push(f);
+    const pics = {}; let done = 0, fail = 0, q = [...new Set(jobs)];
+    await Promise.all(Array.from({length: 4}, async () => { while (q.length) { const f = q.shift();
+      try { pics[f] = await thumb(f); } catch(e) { fail++; } done++; say(`Menyiapkan foto ${done} dari ${jobs.length}…`); } }));
+    const hdr = ws => { const r = ws.getRow(1); r.font = {bold: true}; r.height = 30; r.alignment = {vertical: 'middle', wrapText: true}; r.eachCell(c => { c.fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: 'FFFFD84A'}}; }); ws.views = [{state: 'frozen', ySplit: 1}]; };
+    const put = (ws, f, col, row) => { const p = pics[f]; if (!p) return; const id = wb.addImage({base64: p.data, extension: 'jpeg'}); const k = Math.min(120/p.w, 100/p.h); ws.addImage(id, {tl: {col: col + .05, row: row - 1 + .05}, ext: {width: Math.round(p.w*k), height: Math.round(p.h*k)}}); };
+    const DF = 'dd mmm yyyy', RP = '"Rp"#,##0', PH = 18, RH = 80;
+    // summary
+    const all = ev.map(e => e.b), sum = wb.addWorksheet('Ringkasan');
+    sum.columns = [{width: 34}, {width: 24}];
+    [['Laporan bucket sealtape Kenari',''],['Diunduh', fDT(Date.now())],['Jumlah toko', ids.length],['Jumlah pemberian', all.length],['Total bucket', all.reduce((x,b) => x + (+b.jumlah||0), 0)],['Total biaya', all.reduce((x,b) => x + cost(b), 0)],['Harga per bucket saat ini', HARGA]].forEach(r => sum.addRow(r));
+    sum.getCell('A1').font = {bold: true, size: 14}; sum.getCell('B6').numFmt = RP; sum.getCell('B7').numFmt = RP;
+    // stores
+    const ws = wb.addWorksheet('Toko');
+    ws.columns = [['Kode toko',12],['Nama toko',24],['PIC toko',16],['WhatsApp',15],['Email',22],['Alamat',30],['Google Maps',16],['Tanggal daftar',13],['PIC internal pendaftar',16],['Jumlah pemberian',11],['Total bucket',10],['Total biaya',14],['Pemberian pertama',13],['Pemberian terakhir',13],...[1,2,3,4,5].map(n => ['Foto toko '+n, PH])].map(([header, width]) => ({header, width}));
+    hdr(ws);
+    ids.forEach((id, i) => { const t = TOKO.get(id), s = stOf(id), r = i + 2;
+      const row = ws.addRow([t.kode, t.nama, t.pic, t.wa, t.email, t.alamat, safeUrl(t.maps) ? {text: 'Buka peta', hyperlink: t.maps} : t.maps, new Date(t.dibuat), pi(t), s.n, s.total, s.biaya, s.a.length ? new Date(s.a[0].waktu) : null, s.last ? new Date(s.last.waktu) : null]);
+      row.height = RH; row.alignment = {vertical: 'top', wrapText: true};
+      [8,13,14].forEach(c => row.getCell(c).numFmt = DF); row.getCell(12).numFmt = RP;
+      (t.foto||[]).slice(0,5).forEach((f,k) => put(ws, f, 14 + k, r)); });
+    // handovers
+    const wp = wb.addWorksheet('Pemberian');
+    wp.columns = [['ID pemberian',20],['Kode toko',12],['Nama toko',24],['Pemberian ke',10],['Tanggal pemberian',13],['Jam',7],['Jumlah bucket',10],['Harga per bucket',14],['Biaya',14],['PIC internal',16],['Diterima oleh',16],['Catatan',26],['Diinput pada',18],...[1,2,3].map(n => ['Foto bukti '+n, PH])].map(([header, width]) => ({header, width}));
+    hdr(wp);
+    ev.sort((x,y) => x.b.waktu - y.b.waktu).forEach((e, i) => { const b = e.b, r = i + 2;
+      const row = wp.addRow([b.id, e.t.kode, e.t.nama, e.i + 1, new Date(b.waktu), b.tglSaja ? '' : fT(b.waktu), +b.jumlah||0, +b.harga||HARGA, cost(b), pi(b), b.penerima || e.t.pic, b.catatan || '', fDT(b.dicatat || b.waktu)]);
+      row.height = RH; row.alignment = {vertical: 'top', wrapText: true};
+      row.getCell(5).numFmt = DF; row.getCell(8).numFmt = RP; row.getCell(9).numFmt = RP;
+      (b.foto||[]).slice(0,3).forEach((f,k) => put(wp, f, 13 + k, r)); });
+    say('Membuat file Excel…');
+    const buf = await wb.xlsx.writeBuffer();
+    await downloads.save({filename: `${fname}-${ymd(new Date())}.xlsx`, data: new Blob([buf], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})});
+    say(fail ? `Selesai. ${fail} foto tidak bisa dimuat dan dilewati.` : 'Selesai.');
+  } catch(x) { say('Gagal membuat Excel: '+(x && (x.message || x.code) || x)); }
+  xlBusy = false;
+}
+$('#d-xl').addEventListener('click', () => exportXlsx(sortedIds(), 'bucket-sealtape-kenari', $('#d-xlprog')));
+$('#t-xl').addEventListener('click', () => { const t = TOKO.get(curId); if (t) exportXlsx([curId], 'bucket-sealtape-'+t.kode, $('#t-xlprog')); });
+
+/* ---------- start ---------- */
+$('#r-pici').value = lastPici(); $('#b-pici').value = lastPici(); setToday('r'); setToday('b');
+route();
+(async () => {
+  if (!window.BACKEND) { status('Aplikasi belum tersambung ke server (cek config.js atau koneksi internet), lalu muat ulang halaman.', 'bad'); canWrite = false; render(); return; }
+  const timer = setTimeout(() => status('Data belum bisa dimuat. Periksa koneksi internet; halaman akan memuat otomatis saat tersambung.', 'warn'), 10000);
+  ({db, assets, downloads} = BACKEND);
+  const pin = BACKEND.getPin();
+  if (pin) { isAdmin = await BACKEND.adminCheck(pin); if (!isAdmin) BACKEND.setPin(''); }
+  const done = () => { if (ready.t && ready.b) { clearTimeout(timer); status(''); } };
+  const fail = e => { clearTimeout(timer); status('Gagal memuat data ('+(e && e.code || 'error')+'). Periksa koneksi; data dimuat ulang otomatis.', 'bad'); };
+  db.collection('toko').onSnapshot(s => { TOKO = new Map(s.docs.map(d => [d.id, d.data()])); if (!s.metadata.fromCache) ready.t = true; done(); render(); }, fail);
+  db.doc('config/harga').onSnapshot(s => { const v = s.exists && +s.data().harga; if (v >= 0 && v !== HARGA) { HARGA = v; render(); } }, () => {});
+  db.collection('pemberian').onSnapshot(s => { BERI = new Map(s.docs.map(d => [d.id, d.data()])); if (!s.metadata.fromCache) ready.b = true; done(); render(); }, fail);
+  render();
+})();
+/* admin mode: open the page with #admin to enter or leave the admin PIN */
+async function adminRoute(){
+  if (location.hash !== '#admin' || !window.BACKEND) return;
+  if (isAdmin) { if (confirm('Keluar dari mode admin di perangkat ini?')) { BACKEND.setPin(''); isAdmin = false; } }
+  else { const p = prompt('Masukkan PIN admin'); if (p) { if (await BACKEND.adminCheck(p)) { BACKEND.setPin(p); isAdmin = true; alert('Mode admin aktif di perangkat ini.'); } else alert('PIN salah.'); } }
+  location.hash = 'dashboard'; render();
+}
+addEventListener('hashchange', adminRoute); adminRoute();
+}
+</script>
+</body>
+</html>
