@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daftar Toko - Bucket Sealtape Kenari</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #e8eef8; color: #14213d; }
+  header { background: linear-gradient(120deg, #0a3f99, #1673e6); color: #fff; padding: 22px 18px 26px; border-bottom: 5px solid #ffc928; }
+  header h1 { margin: 0; font-size: 21px; letter-spacing: .3px; }
+  header p { margin: 6px 0 0; color: #dbe8ff; font-size: 14px; }
+  main { max-width: 520px; margin: 0 auto; padding: 16px 14px 40px; }
+  form { background: #fff; border-radius: 16px; padding: 18px 16px; box-shadow: 0 6px 20px rgba(10, 40, 100, .08); }
+  label { display: block; font-weight: 600; font-size: 14px; margin: 14px 0 6px; }
+  label:first-child { margin-top: 0; }
+  .wajib { color: #d93025; }
+  input, select, textarea { width: 100%; font: inherit; font-size: 16px; padding: 11px 12px; border: 1.5px solid #c9d4e8; border-radius: 10px; background: #fff; color: inherit; }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: #1673e6; }
+  textarea { min-height: 70px; resize: vertical; }
+  .bantu { font-size: 12.5px; color: #5a6885; margin-top: 5px; }
+  .baris { display: flex; gap: 8px; }
+  .baris input { flex: 1; }
+  .kecil { flex: none; padding: 0 12px; border-radius: 10px; border: 1.5px solid #1673e6; background: #eaf2ff; color: #0a4fb3; font-weight: 600; font-size: 13.5px; cursor: pointer; }
+  .foto { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-top: 8px; }
+  .foto div { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: #eef2f8; }
+  .foto img { width: 100%; height: 100%; object-fit: cover; }
+  .foto button { position: absolute; top: 2px; right: 2px; border: 0; background: rgba(0,0,0,.6); color: #fff; border-radius: 50%; width: 22px; height: 22px; font-size: 14px; line-height: 22px; padding: 0; cursor: pointer; }
+  .kirim { margin-top: 22px; width: 100%; padding: 15px; border: 0; border-radius: 12px; background: #0a4fb3; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
+  .kirim:disabled { opacity: .6; }
+  .pesan { margin-top: 12px; font-size: 14px; text-align: center; }
+  .pesan.galat { color: #c5221f; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Daftar Toko · Bucket Sealtape Kenari</h1>
+  <p>Isi data toko. Setelah dikirim, kartu toko langsung muncul.</p>
+</header>
+<main>
+  <form id="f" novalidate>
+    <label for="nama_toko">Nama toko <span class="wajib">*</span></label>
+    <input id="nama_toko" name="nama_toko" required autocomplete="off">
+
+    <label for="pic_toko">Nama PIC toko <span class="wajib">*</span></label>
+    <input id="pic_toko" name="pic_toko" required autocomplete="off">
+
+    <label for="whatsapp">No. WhatsApp toko <span class="wajib">*</span></label>
+    <input id="whatsapp" name="whatsapp" type="tel" inputmode="tel" placeholder="08xxxxxxxxxx" required>
+
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" inputmode="email">
+
+    <label for="alamat">Alamat</label>
+    <textarea id="alamat" name="alamat"></textarea>
+
+    <label for="google_maps">Link Google Maps</label>
+    <div class="baris">
+      <input id="google_maps" name="google_maps" inputmode="url" placeholder="https://maps.google.com/...">
+      <button type="button" class="kecil" id="lokasi">Lokasi saya</button>
+    </div>
+    <div class="bantu">Tekan "Lokasi saya" saat berada di toko untuk mengisi otomatis.</div>
+
+    <label for="ambil">Foto toko (maks. 5)</label>
+    <input id="ambil" type="file" accept="image/*" multiple>
+    <div class="foto" id="pratinjau"></div>
+
+    <label for="pic_internal">PIC internal (yang mendaftarkan) <span class="wajib">*</span></label>
+    <select id="pic_internal" name="pic_internal" required>
+      <option value="">Memuat nama...</option>
+    </select>
+
+    <button class="kirim" id="kirim" type="submit">Daftarkan toko & buat kartu</button>
+    <div class="pesan" id="pesan"></div>
+  </form>
+</main>
+<script>
+(function () {
+  var FN = 'https://ograxikffrgualhehwbl.supabase.co/functions/v1/daftar-toko';
+  var FORM_PEMBERIAN = 'https://ondagroup.jp.larksuite.com/share/base/form/shrjpEoNja5iji1DdPX95UeaZYg';
+  var f = document.getElementById('f'), pesan = document.getElementById('pesan'), kirim = document.getElementById('kirim');
+  var sel = document.getElementById('pic_internal'), fotos = [];
+
+  function info(t, galat) { pesan.textContent = t; pesan.className = 'pesan' + (galat ? ' galat' : ''); }
+
+  fetch(FN).then(function (r) { return r.json(); }).then(function (d) {
+    if (!d.ok) throw new Error(d.error);
+    sel.innerHTML = '<option value="">Pilih nama</option>' + d.pic_internal.map(function (n) {
+      var o = document.createElement('option'); o.value = n; o.textContent = n; return o.outerHTML;
+    }).join('');
+  }).catch(function (e) {
+    sel.innerHTML = '<option value="">Gagal memuat nama</option>';
+    info('Daftar PIC internal gagal dimuat: ' + e.message, true);
+  });
+
+  document.getElementById('lokasi').onclick = function () {
+    if (!navigator.geolocation) return info('HP ini tidak mendukung lokasi.', true);
+    info('Mengambil lokasi...');
+    navigator.geolocation.getCurrentPosition(function (p) {
+      var ll = p.coords.latitude.toFixed(6) + ',' + p.coords.longitude.toFixed(6);
+      document.getElementById('google_maps').value = 'https://maps.google.com/?q=' + ll;
+      info('Lokasi terisi.');
+    }, function () { info('Lokasi tidak bisa diambil. Izinkan akses lokasi lalu coba lagi.', true); },
+    { enableHighAccuracy: true, timeout: 15000 });
+  };
+
+  function kecilkan(file) {
+    return new Promise(function (ok) {
+      var img = new Image(), url = URL.createObjectURL(file);
+      img.onload = function () {
+        var s = Math.min(1, 1600 / Math.max(img.width, img.height));
+        var c = document.createElement('canvas'); c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(function (b) { ok(b ? new File([b], 'foto-toko.jpg', { type: 'image/jpeg' }) : file); }, 'image/jpeg', 0.82);
+      };
+      img.onerror = function () { URL.revokeObjectURL(url); ok(file); };
+      img.src = url;
+    });
+  }
+
+  function gambar() {
+    var box = document.getElementById('pratinjau'); box.innerHTML = '';
+    fotos.forEach(function (file, i) {
+      var d = document.createElement('div'), im = document.createElement('img'), x = document.createElement('button');
+      im.src = URL.createObjectURL(file); x.type = 'button'; x.textContent = '×';
+      x.onclick = function () { fotos.splice(i, 1); gambar(); };
+      d.appendChild(im); d.appendChild(x); box.appendChild(d);
+    });
+  }
+
+  document.getElementById('ambil').onchange = function (e) {
+    var baru = Array.prototype.slice.call(e.target.files || []);
+    e.target.value = '';
+    Promise.all(baru.slice(0, 5 - fotos.length).map(kecilkan)).then(function (hasil) {
+      fotos = fotos.concat(hasil).slice(0, 5); gambar();
+      if (baru.length + fotos.length > 5) info('Maksimal 5 foto.', true);
+    });
+  };
+
+  f.onsubmit = function (e) {
+    e.preventDefault();
+    var wajib = ['nama_toko', 'pic_toko', 'whatsapp', 'pic_internal'];
+    for (var i = 0; i < wajib.length; i++) {
+      var el = document.getElementById(wajib[i]);
+      if (!el.value.trim()) { el.focus(); return info('Lengkapi kolom bertanda *.', true); }
+    }
+    var data = new FormData(f);
+    fotos.forEach(function (file) { data.append('foto', file, file.name); });
+    kirim.disabled = true; info('Menyimpan ke Lark...');
+    fetch(FN, { method: 'POST', body: data }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d.ok) throw new Error(d.error || 'Gagal menyimpan');
+      var t = new Date(), tgl = ('0' + t.getDate()).slice(-2) + '/' + ('0' + (t.getMonth() + 1)).slice(-2) + '/' + t.getFullYear();
+      var nama = data.get('nama_toko').trim();
+      var q = new URLSearchParams({
+        k: d.kode || '', t: nama, p: data.get('pic_toko').trim(), i: data.get('pic_internal'), d: tgl,
+        q: FORM_PEMBERIAN + '?prefill_Toko=' + encodeURIComponent(nama), w: data.get('whatsapp').trim(), baru: '1'
+      });
+      location.href = 'kartu.html?' + q.toString();
+    }).catch(function (err) {
+      kirim.disabled = false; info('Gagal: ' + err.message + '. Coba lagi.', true);
+    });
+  };
+})();
+</script>
+</body>
+</html>

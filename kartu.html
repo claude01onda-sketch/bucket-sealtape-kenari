@@ -15,16 +15,22 @@
   .kedua { background: #fff; color: #0a4fb3; border: 1.5px solid #0a4fb3 !important; }
   .catatan { font-size: 13px; color: #4a5875; text-align: center; margin-top: 12px; line-height: 1.45; }
   .galat { background: #fff; border-radius: 14px; padding: 20px; text-align: center; }
+  .sukses { background: #e6f6ec; color: #17693a; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; font-size: 14px; font-weight: 600; text-align: center; }
+  .wa { display: block; text-align: center; margin-top: 14px; padding: 14px 10px; border-radius: 12px; background: #1fa855; color: #fff; font-size: 16px; font-weight: 700; text-decoration: none; }
+  .lagi { display: block; text-align: center; margin-top: 16px; color: #0a4fb3; font-weight: 600; text-decoration: none; }
 </style>
 </head>
 <body>
 <main>
+  <div class="sukses" id="sukses" hidden>Toko berhasil didaftarkan ke Lark.</div>
   <img id="kartu" alt="Kartu toko Bucket Sealtape Kenari">
   <div class="aksi">
-    <a id="simpan" class="utama" download="kartu-toko.png">Simpan gambar</a>
-    <button id="bagikan" class="kedua" type="button" hidden>Bagikan</button>
+    <a id="simpan" class="utama" download="kartu-toko.png">Download gambar</a>
+    <button id="bagikan" class="kedua" type="button" hidden>Bagikan gambar</button>
   </div>
-  <p class="catatan">Tekan lama gambar atau tombol <b>Simpan gambar</b> untuk menyimpan kartu ini.</p>
+  <a id="wa" class="wa" target="_blank" rel="noopener" hidden>Kirim kartu ke WhatsApp toko</a>
+  <p class="catatan">Tekan lama gambar atau tombol <b>Download gambar</b> untuk menyimpan kartu ini.</p>
+  <a id="lagi" class="lagi" href="daftar.html" hidden>+ Daftarkan toko lain</a>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
@@ -36,8 +42,10 @@
     pic: (q.get('p') || '').trim(),
     oleh: (q.get('i') || '').trim(),
     tgl: (q.get('d') || '').trim(),
-    link: (q.get('q') || '').trim()
+    link: (q.get('q') || '').trim(),
+    wa: (q.get('w') || '').replace(/[^0-9]/g, '')
   };
+  if (q.get('baru') === '1') { document.getElementById('sukses').hidden = false; document.getElementById('lagi').hidden = false; }
   var main = document.querySelector('main');
   if (!data.toko || !data.link || typeof qrcode !== 'function') {
     main.innerHTML = '<div class="galat"><b>Kartu belum bisa ditampilkan.</b><br>' +
@@ -123,6 +131,17 @@
   var nama = 'kartu-' + (data.kode || data.toko).replace(/[^a-z0-9]+/gi, '-').toLowerCase() + '.png';
   var simpan = document.getElementById('simpan');
   simpan.href = url; simpan.download = nama;
+
+  if (data.wa) {
+    var no = data.wa.charAt(0) === '0' ? '62' + data.wa.slice(1) : data.wa;
+    var bersih = new URLSearchParams(location.search); bersih.delete('baru'); bersih.delete('w');
+    var linkKartu = location.origin + location.pathname + '?' + bersih.toString();
+    var pesanWa = 'Halo ' + (data.pic || data.toko) + ', terima kasih sudah terdaftar di program Bucket Sealtape ONDA (' + data.toko +
+      (data.kode ? ', kode ' + data.kode : '') + '). Ini kartu toko Anda, mohon disimpan dan ditunjukkan ke tim ONDA saat pemberian bucket berikutnya: ' + linkKartu;
+    var wa = document.getElementById('wa');
+    wa.href = 'https://wa.me/' + no + '?text=' + encodeURIComponent(pesanWa);
+    wa.hidden = false;
+  }
 
   var tombol = document.getElementById('bagikan');
   c.toBlob(function (blob) {
